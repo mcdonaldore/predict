@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Prediction System</title>
+  <style>
+    /* Reset */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: fadeInDown 1s ease;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      color: #38bdf8;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 1.1rem;
+      margin-top: 8px;
+    }
+
+    /* Card */
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 30px;
+      text-align: center;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      animation: fadeInUp 1s ease;
+      transition: transform 0.3s;
+    }
+
+    .card:hover { transform: translateY(-8px); }
+
+    .price, .prediction {
+      font-size: 1.2rem;
+      margin: 15px 0;
+      font-weight: 500;
+    }
+
+    .prediction { color: #38bdf8; }
+
+    /* Inputs */
+    select, input[type="date"] {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      color: #f8fafc;
+      transition: background 0.3s;
+    }
+
+    select:hover, input[type="date"]:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    /* Button */
+    button {
+      margin-top: 15px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(90deg, #38bdf8, #6366f1);
+      color: #fff;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      width: 100%;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #2563eb, #4338ca);
+      transform: scale(1.05);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 40px;
+      font-size: 0.9rem;
+      color: #94a3b8;
+      text-align: center;
+      animation: fadeIn 1.5s ease;
+    }
+
+    footer a { color: #38bdf8; text-decoration: none; font-weight: bold; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      h1 { font-size: 2rem; }
+      .card { padding: 20px; }
+      button { font-size: 0.9rem; }
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Crypto Prediction System</h1>
+    <p>Choose a cryptocurrency and date for simulated prediction</p>
+  </header>
+
+  <div class="card">
+    <label for="crypto">Select Cryptocurrency:</label>
+    <select id="crypto">
+      <option value="bitcoin">Bitcoin (BTC)</option>
+      <option value="ethereum">Ethereum (ETH)</option>
+      <option value="dogecoin">Dogecoin (DOGE)</option>
+      <option value="litecoin">Litecoin (LTC)</option>
+    </select>
+
+    <label for="date">Select Date:</label>
+    <input type="date" id="date">
+
+    <div class="price">Current Price: <span id="price">Loading...</span> USD</div>
+    <div class="prediction">Prediction: <span id="prediction">--</span></div>
+
+    <button onclick="getPrediction()">🔮 Get Prediction</button>
+  </div>
+
+  <footer>
+    © 2025 McDonald Muyiwa-Ojo | Built with ❤️ using <a href="#">HTML, CSS & JS</a>
+  </footer>
+
+  <script>
+    const priceEl = document.getElementById("price");
+    const predictionEl = document.getElementById("prediction");
+    const cryptoSelect = document.getElementById("crypto");
+
+    // Fetch live crypto price
+    async function fetchPrice(coin = "bitcoin") {
+      try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${coin}&vs_currencies=usd`);
+        const data = await res.json();
+        const price = data[coin].usd;
+        priceEl.textContent = price.toLocaleString();
+      } catch (err) {
+        priceEl.textContent = "Error";
+      }
+    }
+
+    // Simulated prediction logic
+    function getPrediction() {
+      const coin = cryptoSelect.value;
+      const date = document.getElementById("date").value;
+      if (!date) {
+        predictionEl.textContent = "⚠️ Please select a date.";
+        return;
+      }
+
+      const outcomes = ["Bullish 🚀", "Bearish 📉", "Stable 🔄"];
+      const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
+      predictionEl.textContent = `${coin.toUpperCase()} on ${date}: ${pick}`;
+    }
+
+    // Auto fetch price every 10s for selected crypto
+    fetchPrice(cryptoSelect.value);
+    setInterval(() => fetchPrice(cryptoSelect.value), 10000);
+    cryptoSelect.addEventListener("change", () => fetchPrice(cryptoSelect.value));
+  </script>
+</body>
+</html>
